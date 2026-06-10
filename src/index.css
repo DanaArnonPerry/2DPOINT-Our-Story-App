@@ -13,9 +13,8 @@
   --color-dot-partial: #C4A882;
   --color-paper-shadow: rgba(61, 43, 31, 0.12);
 
-  --font-playfair: "Playfair Display", serif;
-  --font-lora: "Lora", serif;
-  --font-heebo: "Heebo", sans-serif;
+  --font-rubik: "Rubik", sans-serif;
+  --font-assistant: "Assistant", sans-serif;
 }
 
 @layer base {
@@ -26,7 +25,7 @@
   body {
     background-color: var(--color-cream);
     color: var(--color-espresso);
-    font-family: var(--font-heebo);
+    font-family: var(--font-assistant);
     min-height: 100vh;
     direction: rtl;
   }
