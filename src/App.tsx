@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Welcome } from './components/Welcome';
 import { ProgressBanner } from './components/ProgressBanner';
-import { MemoryCards, TopicId, TOPICS } from './components/MemoryCards';
+import { MemoryCards, type TopicId, TOPICS } from './components/MemoryCards';
 import { WritingArea } from './components/WritingArea';
 import { AnimatePresence, motion } from 'framer-motion';
 import { supabase } from './lib/supabase';

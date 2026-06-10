@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Mic, Check } from 'lucide-react';
-import { Topic } from './MemoryCards';
+import type { Topic } from './MemoryCards';
 import { useState, useEffect } from 'react';
 
 interface WritingAreaProps {

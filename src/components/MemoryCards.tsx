@@ -54,7 +54,7 @@ export function MemoryCards({ activeTopic, onSelectTopic }: MemoryCardsProps) {
       </div>
       
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
-        {TOPICS.map((topic, index) => {
+        {TOPICS.map((topic) => {
           const isActive = topic.id === activeTopic;
           const Icon = topic.icon;
           
