@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF6EE;
+  --color-linen: #F0E9D8;
+  --color-card-bg: #EDE3CE;
+  --color-gold: #C4A882;
+  --color-mid-brown: #8B6F47;
+  --color-espresso: #3D2B1F;
+  --color-soft-espresso: #5C3D2E;
+  --color-dot-empty: #D4C4A8;
+  --color-dot-filled: #7BAE7F;
+  --color-dot-partial: #C4A882;
+  --color-paper-shadow: rgba(61, 43, 31, 0.12);
+
+  --font-playfair: "Playfair Display", serif;
+  --font-lora: "Lora", serif;
+  --font-heebo: "Heebo", sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 18px;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-espresso);
+    font-family: var(--font-heebo);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Responsive font size */
+  @media (max-width: 600px) {
+    html {
+      font-size: 16px;
+    }
+  }
+}
