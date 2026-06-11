@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ChevronRight, ChevronLeft, Calendar } from 'lucide-react';
-import { dummySubject, dummyMemories, dummyParticipants } from '../lib/dummyData';
+import { dummySubject, dummyMemories, dummyParticipants, type MemoryEntry } from '../lib/dummyData';
 
 export function ReaderView() {
   const [currentPage, setCurrentPage] = useState(0);
@@ -20,7 +20,7 @@ export function ReaderView() {
     if (currentPage > 0) setCurrentPage(prev => prev - 1);
   };
 
-  const currentMemory = pages[currentPage] as any;
+  const currentMemory = pages[currentPage] as MemoryEntry & { isCover?: boolean };
   const author = currentMemory.participantId 
     ? dummyParticipants.find(p => p.id === currentMemory.participantId)
     : null;

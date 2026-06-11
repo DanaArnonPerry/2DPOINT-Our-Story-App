@@ -24,7 +24,7 @@ export function FamilyTree() {
         return true;
       }
       if (node.children) {
-        for (let child of node.children) {
+        for (const child of node.children) {
           if (traverse(child)) return true;
         }
       }
@@ -39,7 +39,7 @@ export function FamilyTree() {
   const findParent = (root: DataTreeNode, targetId: string, parent: DataTreeNode | null = null): DataTreeNode | null => {
     if (root.id === targetId) return parent;
     if (root.children) {
-      for (let child of root.children) {
+      for (const child of root.children) {
         const found = findParent(child, targetId, root);
         if (found) return found;
       }

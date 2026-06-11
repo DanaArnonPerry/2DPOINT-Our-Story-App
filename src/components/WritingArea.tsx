@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Mic, Check } from 'lucide-react';
 import type { Topic } from './MemoryCards';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 
 interface WritingAreaProps {
   topic: Topic;
@@ -71,7 +71,7 @@ const QUESTION_BANK: Record<string, string[]> = {
 };
 
 export function WritingArea({ topic, text, onChange, onSave, isSaving }: WritingAreaProps) {
-  const [wordCount, setWordCount] = useState(0);
+  const wordCount = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
   
   // Voice Recording State
   const [isRecording, setIsRecording] = useState(false);
@@ -81,11 +81,6 @@ export function WritingArea({ topic, text, onChange, onSave, isSaving }: Writing
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
-    setWordCount(words);
-  }, [text]);
 
   const questions = QUESTION_BANK[topic.id] || [];
 
