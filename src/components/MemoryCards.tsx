@@ -1,19 +1,18 @@
 import { motion } from 'framer-motion';
 import { 
   Baby, 
-  Users, 
-  BookOpen, 
-  Building2, 
-  Paintbrush, 
-  Compass, 
+  MapPin, 
+  Shield, 
   Heart, 
-  Sparkles, 
-  Mail 
+  Briefcase,
+  Paintbrush,
+  Sparkles,
+  TreePine
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
-export type TopicId = 'childhood' | 'family' | 'school' | 'city' | 'hobbies' | 'work' | 'love' | 'special_moments' | 'letter';
+export type TopicId = 'roots' | 'childhood' | 'aliyah' | 'wars' | 'family' | 'career' | 'hobbies' | 'dreams';
 
 export interface Topic {
   id: TopicId;
@@ -25,15 +24,14 @@ export interface Topic {
 }
 
 export const TOPICS: Topic[] = [
-  { id: 'childhood', title: 'ילדות', subtitle: 'השנים הראשונות', prompt: 'ספר על ילדותך — המקום, הבית, הריחות, החברים', icon: Baby, status: 'filled' },
-  { id: 'family', title: 'המשפחה', subtitle: 'הורים, אחים, סבים', prompt: 'ספר על הוריך, אחיך, סביך — מי היו?', icon: Users, status: 'partial' },
-  { id: 'school', title: 'בית הספר', subtitle: 'לימודים ורגעים', prompt: 'המורים, החברים, הרגעים שזכורים לך', icon: BookOpen, status: 'filled' },
-  { id: 'city', title: 'העיר שלי', subtitle: 'מקום הלידה והצמיחה', prompt: 'איפה גדלת? איך נראתה העיר?', icon: Building2, status: 'empty' },
-  { id: 'hobbies', title: 'תחביבים', subtitle: 'מה שאהבת', prompt: 'מה אהבת לעשות? מה גרם לך שמחה?', icon: Paintbrush, status: 'partial' },
-  { id: 'work', title: 'עבודה', subtitle: 'מסלול החיים', prompt: 'מה עשית בחיים? מה למדת? מה עבדת?', icon: Compass, status: 'empty' },
-  { id: 'love', title: 'אהבה', subtitle: 'הזוגיות והמשפחה שבנית', prompt: 'סיפור הפגישה, הזוגיות, ילדייך', icon: Heart, status: 'empty' },
-  { id: 'special_moments', title: 'רגעים מיוחדים', subtitle: 'מה שנחרת בזיכרון', prompt: 'הרגעים הכי חשובים, המפנים, הקסומים', icon: Sparkles, status: 'empty' },
-  { id: 'letter', title: 'מה שרציתי לומר', subtitle: 'מילים מהלב', prompt: 'דברים שלא תמיד אמרת — לילדייך, לעצמך', icon: Mail, status: 'empty' },
+  { id: 'roots', title: 'השורשים שלי', subtitle: 'הבית, ההורים והסבים', prompt: 'ספר על הבית שבו נולדת, על ההורים ועל המשפחה המורחבת', icon: TreePine, status: 'filled' },
+  { id: 'childhood', title: 'ילדות ובגרות', subtitle: 'שכונה, חברים ולימודים', prompt: 'איך נראתה הילדות שלך? משחקים, חברים ובית הספר', icon: Baby, status: 'partial' },
+  { id: 'aliyah', title: 'עלייה ונדודים', subtitle: 'המסע לישראל', prompt: 'ספר על המסע לארץ, הקשייים וההתרגשות בהתחלה', icon: MapPin, status: 'filled' },
+  { id: 'wars', title: 'צבא ומלחמות', subtitle: 'שירות ותקופות משבר', prompt: 'איפה היית במלחמות? חוויות מהשירות הצבאי או האזרחי', icon: Shield, status: 'empty' },
+  { id: 'family', title: 'הקמת משפחה', subtitle: 'זוגיות וילדים', prompt: 'איך הכרת את בן/בת הזוג? הולדת הילדים ובניית הבית', icon: Heart, status: 'filled' },
+  { id: 'career', title: 'עבודה וקריירה', subtitle: 'מה שעשיתי בחיי', prompt: 'במה עבדת? מה היו ההצלחות והקשיים המקצועיים?', icon: Briefcase, status: 'empty' },
+  { id: 'hobbies', title: 'תחביבים ופנאי', subtitle: 'מה שעושה לי טוב', prompt: 'מה אהבת לעשות בזמנך הפנוי? טיולים, יצירה או חברים', icon: Paintbrush, status: 'empty' },
+  { id: 'dreams', title: 'תובנות וחלומות', subtitle: 'מסר לדור הבא', prompt: 'איזה מסר היית רוצה להעביר לנכדים ולנינים?', icon: Sparkles, status: 'empty' },
 ];
 
 interface MemoryCardsProps {
@@ -47,13 +45,13 @@ export function MemoryCards({ activeTopic, onSelectTopic }: MemoryCardsProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.8, delay: 0.6 }}
-      className="relative z-10 max-w-3xl mx-auto px-6 md:px-12 pb-12"
+      className="relative z-10 max-w-4xl mx-auto px-6 md:px-12 pb-12"
     >
-      <div className="font-playfair text-xl text-[var(--color-espresso)] mb-5 flex items-center gap-3 after:content-[''] after:flex-1 after:h-[1px] after:bg-[var(--color-gold)] after:opacity-40">
-        הזיכרונות שלך
+      <div className="font-rubik font-bold text-2xl text-[var(--color-espresso)] mb-6 flex items-center gap-3 after:content-[''] after:flex-1 after:h-[1px] after:bg-[var(--color-gold)] after:opacity-40">
+        ספר החיים שלך
       </div>
       
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
         {TOPICS.map((topic) => {
           const isActive = topic.id === activeTopic;
           const Icon = topic.icon;
@@ -67,11 +65,10 @@ export function MemoryCards({ activeTopic, onSelectTopic }: MemoryCardsProps) {
               className={twMerge(
                 "relative overflow-hidden text-right rounded-2xl p-5 cursor-pointer transition-colors duration-300 border-2",
                 isActive 
-                  ? "bg-[#EBF0E8] border-[var(--color-dot-filled)]" 
+                  ? "bg-[#EBF0E8] border-[var(--color-dot-filled)] shadow-md" 
                   : "bg-[var(--color-card-bg)] border-transparent hover:border-[var(--color-gold)]"
               )}
             >
-              {/* Subtle glare effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
               
               <div className="flex items-center justify-between mb-4 relative z-10">
@@ -95,10 +92,10 @@ export function MemoryCards({ activeTopic, onSelectTopic }: MemoryCardsProps) {
               </div>
               
               <div className="relative z-10">
-                <div className="font-heebo text-base font-medium text-[var(--color-espresso)] leading-tight mb-1">
+                <div className="font-rubik font-semibold text-base text-[var(--color-espresso)] leading-tight mb-1">
                   {topic.title}
                 </div>
-                <div className="font-lora text-xs text-[var(--color-mid-brown)] italic">
+                <div className="font-assistant text-xs text-[var(--color-mid-brown)]">
                   {topic.subtitle}
                 </div>
               </div>

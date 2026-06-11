@@ -3,9 +3,9 @@ import { BookOpen, Network, PenTool, Settings } from 'lucide-react';
 
 export function Navigation() {
   const links = [
-    { to: '/write', icon: <PenTool className="w-5 h-5" />, label: 'כתיבה' },
-    { to: '/read', icon: <BookOpen className="w-5 h-5" />, label: 'קריאה' },
-    { to: '/tree', icon: <Network className="w-5 h-5" />, label: 'עץ משפחה' },
+    { to: '/write', icon: <PenTool className="w-5 h-5" />, label: 'יומן אישי' },
+    { to: '/read', icon: <BookOpen className="w-5 h-5" />, label: 'הספר הדיגיטלי' },
+    { to: '/tree', icon: <Network className="w-5 h-5" />, label: 'עץ משפחה (בונוס)' },
     { to: '/admin', icon: <Settings className="w-5 h-5" />, label: 'הגדרות' },
   ];
 
