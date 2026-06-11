@@ -31,6 +31,34 @@ export const dummySubject: ProjectSubject = {
   contextText: "ברוכים הבאים ליומן החיים שלנו. כאן נכתוב את כל הזיכרונות שלנו, על השורשים בפולין, העלייה לארץ והמשפחה שהקמנו. נשמח שתקראו בספר הדיגיטלי שלנו.",
 };
 
+export interface TreeNode {
+  id: string;
+  name: string;
+  relationship: string;
+  imageUrl?: string;
+  children?: TreeNode[];
+}
+
+export const initialFamilyTree: TreeNode = {
+  id: "root_1",
+  name: "סבא ויטק",
+  relationship: "שורש",
+  children: [
+    {
+      id: "child_1",
+      name: "דוב",
+      relationship: "בן",
+      children: [
+        {
+          id: "grandchild_1",
+          name: "דנה",
+          relationship: "נכדה"
+        }
+      ]
+    }
+  ]
+};
+
 export const dummyParticipants: Participant[] = [
   { id: "p_1", name: "סבא ויטק", email: "vitek@example.com", relationship: "סבא", hasContributed: true, avatarColor: "bg-blue-600" },
   { id: "p_2", name: "סבתא ליאורה", email: "liora@example.com", relationship: "סבתא", hasContributed: true, avatarColor: "bg-rose-500" },
