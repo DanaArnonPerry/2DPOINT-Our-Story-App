@@ -1,12 +1,38 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Network, Plus, Camera, X, Trash2 } from 'lucide-react';
 import { Tree, TreeNode as OrgTreeNode } from 'react-organizational-chart';
-import { initialFamilyTree, type TreeNode as DataTreeNode } from '../lib/dummyData';
+import type { FamilyTreeNode as DataTreeNode } from '../types/models';
+import { getFamilyTree, updateFamilyTree } from '../services/treeService';
 
 export function FamilyTree() {
-  const [treeData, setTreeData] = useState<DataTreeNode>(initialFamilyTree);
+  const [treeData, setTreeData] = useState<DataTreeNode | null>(null);
   const [selectedNode, setSelectedNode] = useState<DataTreeNode | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getFamilyTree()
+      .then(data => {
+        setTreeData(data);
+        setError(null);
+      })
+      .catch(err => {
+        console.error(err);
+        setError("שגיאה בטעינת עץ המשפחה.");
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const saveTreeToDb = async (newTree: DataTreeNode) => {
+    try {
+      await updateFamilyTree(newTree);
+    } catch (err) {
+      console.error(err);
+      alert("שגיאה בשמירת העץ.");
+    }
+  };
+
 
   // --- Modal State ---
   const [editName, setEditName] = useState('');
@@ -57,13 +83,14 @@ export function FamilyTree() {
   const closeModal = () => setSelectedNode(null);
 
   const saveChanges = () => {
-    if (!selectedNode) return;
+    if (!selectedNode || !treeData) return;
     const newTree = updateTree(treeData, selectedNode.id, (node) => {
       node.name = editName;
       node.relationship = editRelation;
       node.imageUrl = editImage;
     });
     setTreeData(newTree);
+    saveTreeToDb(newTree);
     closeModal();
   };
 
@@ -76,7 +103,7 @@ export function FamilyTree() {
   };
 
   const addChild = () => {
-    if (!selectedNode) return;
+    if (!selectedNode || !treeData) return;
     const newTree = updateTree(treeData, selectedNode.id, (node) => {
       if (!node.children) node.children = [];
       node.children.push({
@@ -86,13 +113,13 @@ export function FamilyTree() {
       });
     });
     setTreeData(newTree);
+    saveTreeToDb(newTree);
     closeModal();
   };
 
   const addParent = () => {
-    if (!selectedNode) return;
+    if (!selectedNode || !treeData) return;
     
-    // If the selected node is the root itself
     if (selectedNode.id === treeData.id) {
       const newRoot: DataTreeNode = {
         id: `node_${Date.now()}`,
@@ -101,11 +128,11 @@ export function FamilyTree() {
         children: [treeData]
       };
       setTreeData(newRoot);
+      saveTreeToDb(newRoot);
       closeModal();
       return;
     }
 
-    // If it's a child node, we need to insert a parent between it and its current parent
     const parentNode = findParent(treeData, selectedNode.id);
     if (parentNode) {
       const newTree = updateTree(treeData, parentNode.id, (pNode) => {
@@ -120,12 +147,13 @@ export function FamilyTree() {
         };
       });
       setTreeData(newTree);
+      saveTreeToDb(newTree);
     }
     closeModal();
   };
 
   const deleteNode = () => {
-    if (!selectedNode) return;
+    if (!selectedNode || !treeData) return;
     if (selectedNode.id === treeData.id) {
       alert("לא ניתן למחוק את השורש של העץ. אפשר רק לערוך אותו.");
       return;
@@ -137,6 +165,7 @@ export function FamilyTree() {
         pNode.children = pNode.children!.filter(c => c.id !== selectedNode.id);
       });
       setTreeData(newTree);
+      saveTreeToDb(newTree);
     }
     closeModal();
   };
@@ -197,6 +226,22 @@ export function FamilyTree() {
       </OrgTreeNode>
     );
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--color-cream)] py-8 md:py-12 px-4 sm:px-6 flex items-center justify-center">
+        <div className="text-[var(--color-espresso)] font-rubik text-2xl animate-pulse">טוען עץ משפחה...</div>
+      </div>
+    );
+  }
+
+  if (error || !treeData) {
+    return (
+      <div className="min-h-screen bg-[var(--color-cream)] py-8 md:py-12 px-4 sm:px-6 flex items-center justify-center">
+        <div className="text-red-500 font-rubik text-xl">{error || 'לא נמצאו נתונים.'}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--color-cream)] py-8 md:py-12 px-4 sm:px-6">

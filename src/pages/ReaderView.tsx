@@ -1,15 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, ChevronRight, ChevronLeft, Calendar } from 'lucide-react';
-import { dummySubject, dummyMemories, dummyParticipants, type MemoryEntry } from '../lib/dummyData';
+import type { MemoryEntry, ProjectSubject, Participant } from '../types/models';
+import { getSubject, getParticipants } from '../services/adminService';
+import { getMemories } from '../services/readerService';
 
 export function ReaderView() {
   const [currentPage, setCurrentPage] = useState(0);
+  const [subject, setSubject] = useState<ProjectSubject | null>(null);
+  const [memories, setMemories] = useState<MemoryEntry[]>([]);
+  const [participants, setParticipants] = useState<Participant[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // We add a "Cover Page" at index 0
+  useEffect(() => {
+    Promise.all([getSubject(), getMemories(), getParticipants()])
+      .then(([sub, mems, parts]) => {
+        setSubject(sub);
+        setMemories(mems);
+        setParticipants(parts);
+      })
+      .catch(err => {
+        console.error(err);
+        setError("שגיאה בטעינת הספר.");
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--color-cream)] flex items-center justify-center">
+        <div className="text-[var(--color-espresso)] font-rubik text-2xl animate-pulse">פותח את הספר...</div>
+      </div>
+    );
+  }
+
+  if (error || !subject) {
+    return (
+      <div className="min-h-screen bg-[var(--color-cream)] flex items-center justify-center">
+        <div className="text-red-500 font-rubik text-xl">{error || 'לא נמצאו נתונים.'}</div>
+      </div>
+    );
+  }
+
   const pages = [
     { isCover: true },
-    ...dummyMemories
+    ...memories
   ];
 
   const handleNext = () => {
@@ -22,7 +58,7 @@ export function ReaderView() {
 
   const currentMemory = pages[currentPage] as MemoryEntry & { isCover?: boolean };
   const author = currentMemory.participantId 
-    ? dummyParticipants.find(p => p.id === currentMemory.participantId)
+    ? participants.find(p => p.id === currentMemory.participantId)
     : null;
 
   return (
@@ -33,7 +69,7 @@ export function ReaderView() {
         <BookOpen className="w-10 h-10 md:w-14 md:h-14 text-[var(--color-mid-brown)]" />
         <h1 className="text-3xl md:text-5xl font-rubik font-bold text-[var(--color-espresso)]">ספר החיים</h1>
         <p className="text-xl font-assistant text-[var(--color-soft-espresso)]">
-          של {dummySubject.name}
+          של {subject.name}
         </p>
       </div>
 
@@ -56,7 +92,7 @@ export function ReaderView() {
               <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[var(--color-espresso)] text-[var(--color-cream)] text-center border-8 border-[var(--color-gold)] m-4 rounded-xl">
                 <BookOpen className="w-20 h-20 text-[var(--color-gold)] mb-8" />
                 <h1 className="text-5xl md:text-7xl font-rubik font-bold mb-6 text-[var(--color-gold)]">ספר החיים</h1>
-                <h2 className="text-3xl md:text-4xl font-assistant">{dummySubject.name}</h2>
+                <h2 className="text-3xl md:text-4xl font-assistant">{subject.name}</h2>
                 <div className="mt-16 w-32 h-1 bg-[var(--color-gold)]/50 rounded-full"></div>
                 <p className="mt-8 text-xl font-assistant opacity-80">לדפדף, להיזכר, ולהתרגש.</p>
               </div>

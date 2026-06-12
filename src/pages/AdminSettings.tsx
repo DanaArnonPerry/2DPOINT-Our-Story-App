@@ -1,32 +1,106 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Users, UserPlus, Settings, Save, Mail, Link } from 'lucide-react';
-import { dummySubject, dummyParticipants } from '../lib/dummyData';
+import { z } from 'zod';
+import type { ProjectSubject, Participant } from '../types/models';
+import { getSubject, updateSubject, getParticipants, addParticipant } from '../services/adminService';
+
+const inviteSchema = z.object({
+  name: z.string().min(2, 'שם חייב להכיל לפחות 2 תווים'),
+  email: z.string().email('כתובת אימייל לא חוקית'),
+  relationship: z.string().min(2, 'קשר חייב להכיל לפחות 2 תווים')
+});
 
 export function AdminSettings() {
-  const [subject, setSubject] = useState(dummySubject);
-  const [participants, setParticipants] = useState(dummyParticipants);
+  const [subject, setSubject] = useState<ProjectSubject | null>(null);
+  const [participants, setParticipants] = useState<Participant[]>([]);
   const [newEmail, setNewEmail] = useState('');
   const [newName, setNewName] = useState('');
   const [newRelationship, setNewRelationship] = useState('');
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const handleInvite = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newEmail || !newName) return;
-    
-    setParticipants([...participants, {
-      id: `p_${Date.now()}`,
-      name: newName,
-      email: newEmail,
-      relationship: newRelationship,
-      hasContributed: false,
-      avatarColor: 'bg-indigo-500'
-    }]);
-    
-    setNewEmail('');
-    setNewName('');
-    setNewRelationship('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isSavingSubject, setIsSavingSubject] = useState(false);
+  const [isInviting, setIsInviting] = useState(false);
+
+  useEffect(() => {
+    Promise.all([getSubject(), getParticipants()])
+      .then(([subjectData, participantsData]) => {
+        setSubject(subjectData);
+        setParticipants(participantsData);
+        setError(null);
+      })
+      .catch(err => {
+        console.error(err);
+        setError("שגיאה בטעינת הנתונים. אנא נסה שוב.");
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const handleSaveSubject = async () => {
+    if (!subject) return;
+    setIsSavingSubject(true);
+    try {
+      await updateSubject(subject);
+      alert("הגדרות נשמרו בהצלחה!");
+    } catch (err) {
+      alert("שגיאה בשמירה.");
+    } finally {
+      setIsSavingSubject(false);
+    }
   };
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormErrors({});
+    
+    const result = inviteSchema.safeParse({ name: newName, email: newEmail, relationship: newRelationship });
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+      const errors: Record<string, string> = {};
+      if (fieldErrors.name) errors.name = fieldErrors.name[0];
+      if (fieldErrors.email) errors.email = fieldErrors.email[0];
+      if (fieldErrors.relationship) errors.relationship = fieldErrors.relationship[0];
+      setFormErrors(errors);
+      return;
+    }
+    
+    setIsInviting(true);
+    try {
+      const newP = await addParticipant({
+        name: newName,
+        email: newEmail,
+        relationship: newRelationship,
+        hasContributed: false,
+        avatarColor: 'bg-indigo-500'
+      });
+      setParticipants([...participants, newP]);
+      setNewEmail('');
+      setNewName('');
+      setNewRelationship('');
+    } catch (err) {
+      alert("שגיאה בהוספת משתתף.");
+    } finally {
+      setIsInviting(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--color-cream)] py-12 px-4 sm:px-6 flex items-center justify-center">
+        <div className="text-[var(--color-espresso)] font-rubik text-2xl animate-pulse">טוען הגדרות...</div>
+      </div>
+    );
+  }
+
+  if (error || !subject) {
+    return (
+      <div className="min-h-screen bg-[var(--color-cream)] py-12 px-4 sm:px-6 flex items-center justify-center">
+        <div className="text-red-500 font-rubik text-xl">{error || 'לא נמצאו נתונים.'}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--color-cream)] py-12 px-4 sm:px-6">
@@ -70,9 +144,13 @@ export function AdminSettings() {
               />
             </div>
 
-            <button className="flex items-center gap-2 bg-[var(--color-mid-brown)] text-[var(--color-cream)] px-6 py-2 rounded-xl hover:bg-[var(--color-espresso)] transition-colors">
+            <button 
+              onClick={handleSaveSubject}
+              disabled={isSavingSubject}
+              className="flex items-center gap-2 bg-[var(--color-mid-brown)] text-[var(--color-cream)] px-6 py-2 rounded-xl hover:bg-[var(--color-espresso)] transition-colors disabled:opacity-50"
+            >
               <Save className="w-4 h-4" />
-              שמור הגדרות
+              {isSavingSubject ? 'שומר...' : 'שמור הגדרות'}
             </button>
           </div>
         </motion.div>
@@ -94,34 +172,44 @@ export function AdminSettings() {
               <UserPlus className="w-5 h-5 text-[var(--color-mid-brown)]" />
               הזמנת בן משפחה חדש
             </h3>
-            <form onSubmit={handleInvite} className="grid grid-cols-1 md:grid-cols-4 gap-4 font-assistant">
-              <input 
-                type="text" 
-                placeholder="שם (למשל: יעל)" 
-                value={newName}
-                onChange={e => setNewName(e.target.value)}
-                className="px-4 py-2 rounded-xl border border-[var(--color-gold)]/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] bg-white"
-              />
-              <input 
-                type="text" 
-                placeholder="קרבה (למשל: נכדה)" 
-                value={newRelationship}
-                onChange={e => setNewRelationship(e.target.value)}
-                className="px-4 py-2 rounded-xl border border-[var(--color-gold)]/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] bg-white"
-              />
-              <input 
-                type="email" 
-                placeholder="אימייל לשליחת זימון" 
-                value={newEmail}
-                onChange={e => setNewEmail(e.target.value)}
-                className="px-4 py-2 rounded-xl border border-[var(--color-gold)]/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] bg-white"
-              />
+            <form onSubmit={handleInvite} className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1">
+                <input 
+                  type="email" 
+                  placeholder="כתובת אימייל"
+                  className={`w-full px-4 py-2 border ${formErrors.email ? 'border-red-500' : 'border-[var(--color-gold)]/30'} rounded-xl focus:outline-none focus:border-[var(--color-gold)] bg-[#FDFBF7] text-[var(--color-espresso)] font-assistant placeholder-[var(--color-soft-espresso)]`}
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                />
+                {formErrors.email && <span className="text-red-500 text-sm mt-1">{formErrors.email}</span>}
+              </div>
+              <div className="flex-1">
+                <input 
+                  type="text" 
+                  placeholder="שם מלא"
+                  className={`w-full px-4 py-2 border ${formErrors.name ? 'border-red-500' : 'border-[var(--color-gold)]/30'} rounded-xl focus:outline-none focus:border-[var(--color-gold)] bg-[#FDFBF7] text-[var(--color-espresso)] font-assistant placeholder-[var(--color-soft-espresso)]`}
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                />
+                {formErrors.name && <span className="text-red-500 text-sm mt-1">{formErrors.name}</span>}
+              </div>
+              <div className="flex-1">
+                <input 
+                  type="text" 
+                  placeholder="קשר (למשל: נכדה)"
+                  className={`w-full px-4 py-2 border ${formErrors.relationship ? 'border-red-500' : 'border-[var(--color-gold)]/30'} rounded-xl focus:outline-none focus:border-[var(--color-gold)] bg-[#FDFBF7] text-[var(--color-espresso)] font-assistant placeholder-[var(--color-soft-espresso)]`}
+                  value={newRelationship}
+                  onChange={(e) => setNewRelationship(e.target.value)}
+                />
+                {formErrors.relationship && <span className="text-red-500 text-sm mt-1">{formErrors.relationship}</span>}
+              </div>
               <button 
                 type="submit"
-                className="flex items-center justify-center gap-2 bg-[var(--color-gold)] text-white px-4 py-2 rounded-xl hover:brightness-110 transition-all font-medium"
+                disabled={isInviting}
+                className="flex items-center justify-center gap-2 bg-[var(--color-gold)] text-white px-4 py-2 rounded-xl hover:brightness-110 transition-all font-medium disabled:opacity-50"
               >
                 <Mail className="w-4 h-4" />
-                שלח הזמנה
+                {isInviting ? 'שולח...' : 'שלח הזמנה'}
               </button>
             </form>
           </div>

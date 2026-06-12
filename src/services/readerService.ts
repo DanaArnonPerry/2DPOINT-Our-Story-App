@@ -1,71 +1,7 @@
-export interface ProjectSubject {
-  id: string;
-  name: string;
-  relationship: string;
-  contextText: string;
-}
+import { supabase } from '../lib/supabase';
+import type { MemoryEntry } from '../types/models';
 
-export interface Participant {
-  id: string;
-  name: string;
-  email: string;
-  relationship: string;
-  hasContributed: boolean;
-  avatarColor?: string;
-}
-
-export interface MemoryEntry {
-  id: string;
-  participantId: string;
-  content: string;
-  audioUrl?: string;
-  imageUrl?: string;
-  createdAt: string;
-  title?: string;
-}
-
-export const dummySubject: ProjectSubject = {
-  id: "sub_1",
-  name: "ויטק וליאורה ארנון",
-  relationship: "סבא וסבתא",
-  contextText: "ברוכים הבאים ליומן החיים שלנו. כאן נכתוב את כל הזיכרונות שלנו, על השורשים בפולין, העלייה לארץ והמשפחה שהקמנו. נשמח שתקראו בספר הדיגיטלי שלנו.",
-};
-
-export interface TreeNode {
-  id: string;
-  name: string;
-  relationship: string;
-  imageUrl?: string;
-  children?: TreeNode[];
-}
-
-export const initialFamilyTree: TreeNode = {
-  id: "root_1",
-  name: "סבא ויטק",
-  relationship: "שורש",
-  children: [
-    {
-      id: "child_1",
-      name: "דוב",
-      relationship: "בן",
-      children: [
-        {
-          id: "grandchild_1",
-          name: "דנה",
-          relationship: "נכדה"
-        }
-      ]
-    }
-  ]
-};
-
-export const dummyParticipants: Participant[] = [
-  { id: "p_1", name: "סבא ויטק", email: "vitek@example.com", relationship: "סבא", hasContributed: true, avatarColor: "bg-blue-600" },
-  { id: "p_2", name: "סבתא ליאורה", email: "liora@example.com", relationship: "סבתא", hasContributed: true, avatarColor: "bg-rose-500" },
-  { id: "p_3", name: "דנה", email: "dana@example.com", relationship: "נכדה", hasContributed: false, avatarColor: "bg-indigo-500" },
-];
-
-export const dummyMemories: MemoryEntry[] = [
+const fallbackMemories: MemoryEntry[] = [
   {
     id: "m_1",
     participantId: "p_1",
@@ -97,3 +33,17 @@ export const dummyMemories: MemoryEntry[] = [
     createdAt: "2023-11-12T09:15:00Z"
   }
 ];
+
+export const getMemories = async (): Promise<MemoryEntry[]> => {
+  try {
+    const { data, error } = await supabase.from('memories').select('*').order('created_at', { ascending: true });
+    if (error) {
+      console.warn('Could not fetch memories, using fallback', error);
+      return fallbackMemories;
+    }
+    return data || [];
+  } catch (err) {
+    console.error('[getMemories]', err);
+    throw err;
+  }
+};

@@ -2,16 +2,37 @@ import { useState, useEffect } from 'react';
 import { Header } from '../components/Header';
 import { Welcome } from '../components/Welcome';
 import { ProgressBanner } from '../components/ProgressBanner';
-import { MemoryCards, type TopicId, TOPICS } from '../components/MemoryCards';
+import { MemoryCards } from '../components/MemoryCards';
 import { WritingArea } from '../components/WritingArea';
 import { AnimatePresence, motion } from 'framer-motion';
-import { supabase } from '../lib/supabase';
+import type { TopicId } from '../types/topics';
+import { TOPICS } from '../constants/topics';
+import { getEntries, upsertEntry } from '../services/entriesService';
 
 export function WriterFlow() {
   const [activeTopicId, setActiveTopicId] = useState<TopicId>('childhood');
   const [entries, setEntries] = useState<Record<string, string>>({});
+  
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    getEntries()
+      .then(data => {
+        setEntries(data);
+        setError(null);
+      })
+      .catch(err => {
+        console.warn('Could not fetch entries, using empty state:', err);
+        setEntries({});
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, []);
 
   const activeTopic = TOPICS.find(t => t.id === activeTopicId) || TOPICS[0];
   const currentText = entries[activeTopicId] || '';
@@ -25,18 +46,7 @@ export function WriterFlow() {
     
     setIsSaving(true);
     try {
-      const { error } = await supabase
-        .from('entries')
-        .upsert({ 
-          topic_id: activeTopicId, 
-          content: currentText,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'topic_id' });
-        
-      if (error) {
-        console.warn('No Supabase connection or table found. Simulating save.');
-        await new Promise(resolve => setTimeout(resolve, 800));
-      }
+      await upsertEntry(activeTopicId, currentText);
       setToastMessage("זה שמור. תודה שסיפרת.");
     } catch (e) {
       console.error(e);
@@ -46,6 +56,7 @@ export function WriterFlow() {
     }
   };
 
+
   useEffect(() => {
     if (toastMessage) {
       const timer = setTimeout(() => setToastMessage(null), 3000);
@@ -54,6 +65,26 @@ export function WriterFlow() {
   }, [toastMessage]);
 
   const completedCount = Object.values(entries).filter(t => t.trim().length > 10).length;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center bg-[#FDFBF7]">
+        <div className="text-[var(--color-espresso)] font-rubik text-2xl animate-pulse">
+          פותח את היומן...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center bg-[#FDFBF7]">
+        <div className="text-red-500 font-rubik text-xl">
+          שגיאה בטעינת הנתונים. אנא רענן את העמוד.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen relative overflow-x-hidden">
